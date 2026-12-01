@@ -1,0 +1,14 @@
+# 빌드 산출물
+build/
+build-*/
+*_artefacts/
+
+# Xcode / macOS
+xcuserdata/
+DerivedData/
+.DS_Store
+
+# Python / local tool settings
+__pycache__/
+*.pyc
+.claude/

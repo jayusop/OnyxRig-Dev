@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Onyx Rig icon: a stylised black multi-effects floor unit (original artwork) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2e34"/>
+      <stop offset="1" stop-color="#08090a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="900" r="520" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff3b30" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ff3b30" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2d32"/>
+      <stop offset="0.5" stop-color="#151619"/>
+      <stop offset="1" stop-color="#070708"/>
+    </linearGradient>
+    <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c0d0f"/>
+      <stop offset="1" stop-color="#18191c"/>
+    </linearGradient>
+    <linearGradient id="lcd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1820"/>
+      <stop offset="1" stop-color="#03070a"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1="0" y1="0" x2="0.7" y2="1">
+      <stop offset="0" stop-color="#f4f6f8"/>
+      <stop offset="0.5" stop-color="#9aa1aa"/>
+      <stop offset="1" stop-color="#34383e"/>
+    </linearGradient>
+    <linearGradient id="nut" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#9aa0a8"/>
+      <stop offset="1" stop-color="#25282c"/>
+    </linearGradient>
+    <linearGradient id="knob" x1="0" y1="0" x2="0.5" y2="1">
+      <stop offset="0" stop-color="#555a62"/>
+      <stop offset="1" stop-color="#0d0e10"/>
+    </linearGradient>
+    <linearGradient id="pedal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3d43"/>
+      <stop offset="1" stop-color="#0e0f11"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- squircle background -->
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glow)"/>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="184" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="3"/>
+
+  <!-- unit shadow + body -->
+  <rect x="160" y="300" width="704" height="460" rx="44" fill="#000000" fill-opacity="0.55" transform="translate(0 18)"/>
+  <rect x="160" y="300" width="704" height="460" rx="44" fill="url(#body)" stroke="#43474e" stroke-width="3"/>
+  <!-- footswitch deck -->
+  <rect x="178" y="528" width="668" height="214" rx="28" fill="url(#deck)"/>
+
+  <!-- display -->
+  <rect x="300" y="334" width="372" height="148" rx="16" fill="#000000"/>
+  <rect x="306" y="340" width="360" height="136" rx="12" fill="url(#lcd)"/>
+  <rect x="322" y="356" width="64" height="26" rx="5" fill="#4fc3ff"/>
+  <rect x="398" y="362" width="150" height="14" rx="4" fill="#e9f4ff" fill-opacity="0.92"/>
+  <rect x="322" y="398" width="326" height="3" fill="#5d6b78" fill-opacity="0.8"/>
+  <rect x="322" y="414" width="30" height="40" rx="5" fill="#e8c547"/>
+  <rect x="358" y="414" width="30" height="40" rx="5" fill="#ff8a2e"/>
+  <rect x="394" y="414" width="62" height="40" rx="5" fill="#e8403a"/>
+  <rect x="462" y="414" width="30" height="40" rx="5" fill="#0d1318" stroke="#5d6b78" stroke-width="2"/>
+  <rect x="498" y="414" width="30" height="40" rx="5" fill="#4d8dff"/>
+  <rect x="534" y="414" width="30" height="40" rx="5" fill="#35d07f"/>
+  <rect x="570" y="414" width="30" height="40" rx="5" fill="#3fc8f0"/>
+  <rect x="606" y="414" width="42" height="40" rx="5" fill="#0d1318" stroke="#5d6b78" stroke-width="2"/>
+  <rect x="306" y="340" width="360" height="60" rx="12" fill="url(#shine)"/>
+
+  <!-- knobs left of the display -->
+  <circle cx="232" cy="378" r="30" fill="#000000" fill-opacity="0.6" transform="translate(2 6)"/>
+  <circle cx="232" cy="378" r="30" fill="url(#knob)" stroke="#050505" stroke-width="2"/>
+  <rect x="229" y="352" width="6" height="22" rx="3" fill="#f2f2f2" transform="rotate(-40 232 378)"/>
+  <circle cx="232" cy="456" r="22" fill="url(#knob)" stroke="#050505" stroke-width="2"/>
+  <rect x="230" y="437" width="4" height="15" rx="2" fill="#f2f2f2" transform="rotate(35 232 456)"/>
+
+  <!-- encoder right of the display -->
+  <circle cx="762" cy="408" r="58" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+  <circle cx="762" cy="408" r="58" fill="#1a1c1f" stroke="#050505" stroke-width="3"/>
+  <circle cx="762" cy="408" r="48" fill="url(#knob)"/>
+  <circle cx="784" cy="390" r="10" fill="#060607"/>
+  <circle cx="824" cy="342" r="7" fill="#ff3b30"/>
+
+  <!-- footswitch LEDs -->
+  <circle cx="246" cy="566" r="9" fill="#ff3b30"/>
+  <circle cx="246" cy="566" r="20" fill="#ff3b30" fill-opacity="0.25"/>
+  <circle cx="352" cy="566" r="9" fill="#3a1210"/>
+  <circle cx="458" cy="566" r="9" fill="#3a1210"/>
+  <circle cx="564" cy="566" r="9" fill="#7ad94a"/>
+  <circle cx="564" cy="566" r="20" fill="#7ad94a" fill-opacity="0.22"/>
+  <circle cx="670" cy="566" r="9" fill="#4fc3ff"/>
+  <circle cx="670" cy="566" r="20" fill="#4fc3ff" fill-opacity="0.22"/>
+
+  <!-- footswitches -->
+  <g>
+    <circle cx="246" cy="648" r="44" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+    <circle cx="246" cy="648" r="44" fill="url(#nut)"/>
+    <circle cx="246" cy="648" r="34" fill="url(#chrome)" stroke="#2a2d31" stroke-width="2"/>
+    <ellipse cx="240" cy="632" rx="16" ry="7" fill="#ffffff" fill-opacity="0.75"/>
+    <circle cx="352" cy="648" r="44" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+    <circle cx="352" cy="648" r="44" fill="url(#nut)"/>
+    <circle cx="352" cy="648" r="34" fill="url(#chrome)" stroke="#2a2d31" stroke-width="2"/>
+    <ellipse cx="346" cy="632" rx="16" ry="7" fill="#ffffff" fill-opacity="0.75"/>
+    <circle cx="458" cy="648" r="44" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+    <circle cx="458" cy="648" r="44" fill="url(#nut)"/>
+    <circle cx="458" cy="648" r="34" fill="url(#chrome)" stroke="#2a2d31" stroke-width="2"/>
+    <ellipse cx="452" cy="632" rx="16" ry="7" fill="#ffffff" fill-opacity="0.75"/>
+    <circle cx="564" cy="648" r="44" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+    <circle cx="564" cy="648" r="44" fill="url(#nut)"/>
+    <circle cx="564" cy="648" r="34" fill="url(#chrome)" stroke="#2a2d31" stroke-width="2"/>
+    <ellipse cx="558" cy="632" rx="16" ry="7" fill="#ffffff" fill-opacity="0.75"/>
+    <circle cx="670" cy="648" r="44" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+    <circle cx="670" cy="648" r="44" fill="url(#nut)"/>
+    <circle cx="670" cy="648" r="34" fill="url(#chrome)" stroke="#2a2d31" stroke-width="2"/>
+    <ellipse cx="664" cy="632" rx="16" ry="7" fill="#ffffff" fill-opacity="0.75"/>
+  </g>
+
+  <!-- expression pedal -->
+  <rect x="742" y="548" width="92" height="180" rx="16" fill="#000000" fill-opacity="0.6" transform="translate(2 8)"/>
+  <rect x="742" y="548" width="92" height="180" rx="16" fill="url(#pedal)" stroke="#4a4e55" stroke-width="2"/>
+  <rect x="758" y="572" width="60" height="7" rx="3" fill="#060607"/>
+  <rect x="758" y="592" width="60" height="7" rx="3" fill="#060607"/>
+  <rect x="758" y="612" width="60" height="7" rx="3" fill="#060607"/>
+  <rect x="758" y="632" width="60" height="7" rx="3" fill="#060607"/>
+  <rect x="758" y="652" width="60" height="7" rx="3" fill="#060607"/>
+  <rect x="758" y="672" width="60" height="7" rx="3" fill="#060607"/>
+  <rect x="758" y="692" width="60" height="7" rx="3" fill="#060607"/>
+
+  <!-- accent line -->
+  <rect x="190" y="314" width="96" height="6" rx="3" fill="#ff3b30"/>
+  <!-- top sheen -->
+  <rect x="160" y="300" width="704" height="120" rx="44" fill="url(#shine)"/>
+</svg>
