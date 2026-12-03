@@ -15,10 +15,12 @@ namespace col
     const juce::Colour print     { 0xffc9ccd2 };     // silk-screen text
     const juce::Colour printDim  { 0xff7d828b };
     const juce::Colour accent    { 0xffff3b30 };     // red LED / accent
-    const juce::Colour lcdBg     { 0xff05080a };
-    const juce::Colour lcdText   { 0xffe9f4ff };
-    const juce::Colour lcdDim    { 0xff5d6b78 };
-    const juce::Colour lcdAccent { 0xff4fc3ff };
+    const juce::Colour lcdBg     { 0xff081521 };   // backlit panel, edge tone
+    const juce::Colour lcdGlow   { 0xff1c4466 };   // backlit panel, centre hot-spot
+    const juce::Colour lcdText   { 0xfff4faff };
+    const juce::Colour lcdDim    { 0xffa3bbd0 };   // secondary text - readable on the lit panel
+    const juce::Colour lcdOff    { 0xff0c1c2b };   // unlit cells / tracks
+    const juce::Colour lcdAccent { 0xff5fd0ff };
 }
 
 class RigLookAndFeel : public juce::LookAndFeel_V4
