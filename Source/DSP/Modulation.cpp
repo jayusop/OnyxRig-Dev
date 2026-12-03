@@ -395,7 +395,8 @@ void FxUnit::processTouchWah (float* L, float* R, int n)
         {
             const float in = io[c][i];
             svf[c].process (in);
-            const float w = svf[c].bp * 2.0f + svf[c].lp * 0.15f;
+            // band-pass normalised to unity at the centre (bp / q), then a modest resonance lift
+            const float w = svf[c].bp * (1.4f + 1.2f * peak) / q + svf[c].lp * 0.15f;
             io[c][i] = in * (1.0f - mix) + w * mix;
         }
     }

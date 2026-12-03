@@ -135,6 +135,7 @@ set(ONYX_CORE_SOURCES
     Source/Engine/BlockDefs.cpp
     Source/Engine/RigEngine.cpp
     Source/Engine/PatchLibrary.cpp
+    Source/Engine/SoundList.cpp
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
     Source/UI/RigLookAndFeel.cpp
@@ -155,6 +156,7 @@ set(ONYX_HEADERS
     Source/Engine/BlockDefs.h
     Source/Engine/RigEngine.h
     Source/Engine/PatchLibrary.h
+    Source/Engine/PatchBuilder.h
     Source/PluginProcessor.h
     Source/PluginEditor.h
     Source/UI/RigLookAndFeel.h

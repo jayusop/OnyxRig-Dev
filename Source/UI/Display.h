@@ -51,6 +51,9 @@ private:
     void paintParams (juce::Graphics&);
     void paintTuner (juce::Graphics&);
     juce::RangedAudioParameter* columnParam (int column, const ParamSpec** spec = nullptr) const;
+    const juce::Image& backlight (float scale);
+
+    juce::Image backlightCache;   // static lit panel (gradient, LED edges, pixel grid)
 
     OnyxRigProcessor& proc;
     Selection& sel;

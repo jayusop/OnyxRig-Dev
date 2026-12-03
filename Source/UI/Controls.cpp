@@ -239,13 +239,21 @@ void FootSwitch::paint (juce::Graphics& g)
     auto strip = Rectangle<float> (4, 0, w - 8, 24);
     g.setColour (Colour (0xff000000));
     g.fillRoundedRectangle (strip.expanded (1.5f), 4.0f);
-    g.setColour (col::lcdBg);
+    juce::ColourGradient stripLit (col::lcdGlow, strip.getCentreX(), strip.getCentreY(), col::lcdBg, strip.getX(), strip.getY(), true);
+    g.setGradientFill (stripLit);
     g.fillRoundedRectangle (strip, 3.5f);
+    g.setColour (col::lcdAccent.withAlpha (0.18f));
+    g.drawRoundedRectangle (strip.reduced (0.5f), 3.5f, 1.0f);
     if (caption)
     {
-        g.setColour (col::lcdText);
+        const auto text = caption();
+        const auto area = strip.reduced (4, 1);
         g.setFont (RigLookAndFeel::mono (11.5f, true));
-        g.drawFittedText (caption(), strip.reduced (4, 1).toNearestInt(), juce::Justification::centred, 1, 0.6f);
+        g.setColour (col::lcdText.withAlpha (0.14f));
+        for (auto d : { juce::Point<float> (1, 0), { -1, 0 }, { 0, 1 }, { 0, -1 } })
+            g.drawFittedText (text, area.translated (d.x, d.y).toNearestInt(), juce::Justification::centred, 1, 0.6f);
+        g.setColour (col::lcdText);
+        g.drawFittedText (text, area.toNearestInt(), juce::Justification::centred, 1, 0.6f);
     }
     // LED
     const int mode = ledMode ? ledMode() : 0;

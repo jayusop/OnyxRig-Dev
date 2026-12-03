@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Onyx Audio
 // SPDX-License-Identifier: AGPL-3.0-or-later
 #include "PatchLibrary.h"
-#include "../DSP/AmpModel.h"
+#include "PatchBuilder.h"
 
 namespace onyx
 {
@@ -65,67 +65,9 @@ juce::ValueTree makeInit (const juce::String& patchName)
 } // namespace patch
 
 //==============================================================================
-namespace
-{
-/** small builder for readable factory patch definitions (values in display units) */
-struct PB
-{
-    juce::ValueTree t;
-    explicit PB (const juce::String& n) : t (patch::makeInit (n)) {}
-
-    PB& on (int b, bool v = true) { t.setProperty (juce::Identifier (onId (b)), v ? 1.0f : 0.0f, nullptr); return *this; }
-    PB& off (int b) { return on (b, false); }
-    PB& type (int b, int ty)
-    {
-        t.setProperty (juce::Identifier (typeId (b)), patch::typeToNorm (b, ty), nullptr);
-        // reset the knobs to the defaults of the new type
-        for (int s = 0; s < maxParams (b); ++s)
-            if (auto* spec = paramSpec (b, ty, s))
-                t.setProperty (juce::Identifier (slotId (b, s)), spec->defaultNorm(), nullptr);
-        if (b == bAmp1 || b == bAmp2) p (b, 9, (float) dsp::AmpChannel::defaultCabFor (ty));
-        return *this;
-    }
-    PB& p (int b, int slot, float value)
-    {
-        const int ty = b < kNumBlocks ? patch::normToType (b, (float) t.getProperty (juce::Identifier (typeId (b)))) : 0;
-        if (auto* spec = paramSpec (b, ty, slot))
-            t.setProperty (juce::Identifier (slotId (b, slot)), spec->toNorm (value), nullptr);
-        return *this;
-    }
-    /** amp shorthand: gain, bass, middle, treble, presence, master */
-    PB& amp (int b, int ty, float g, float bs, float md, float tr, float pr, float ms)
-    {
-        on (b).type (b, ty);
-        return p (b, 0, g).p (b, 1, bs).p (b, 2, md).p (b, 3, tr).p (b, 4, pr).p (b, 5, ms);
-    }
-    PB& drive (int b, int ty, float drv, float tone, float lvl)
-    {
-        on (b).type (b, ty);
-        return p (b, 0, drv).p (b, 1, tone).p (b, 2, lvl);
-    }
-    PB& delay (int b, int ty, float ms, int sync, float fb, float lvl)
-    {
-        on (b).type (b, ty);
-        return p (b, 0, ms).p (b, 1, (float) sync).p (b, 2, fb).p (b, 3, lvl);
-    }
-    PB& reverb (int ty, float time, float pre, float lvl)
-    {
-        on (bRev).type (bRev, ty);
-        return p (bRev, 0, time).p (bRev, 1, pre).p (bRev, 2, lvl);
-    }
-    PB& ctl (int which, int target) { return p (bPatch, psCtl1 + which, (float) target); }
-    operator juce::ValueTree() const { return t; }
-};
-
-enum AmpT { aCrystal, aTweed, aBlack, aBrit, aPlexi, a800, aBoutique, aMark, a51, aRecto, aUltra };
-enum OdT { oBoost, oTreble, oBlues, oGreen, oTransparent, oCrunch, oClassic, oOpAmp, oMetal, oVFuzz, oMuff, oOcta };
-enum DlyT { dDigital, dAnalog, dTape, dPingPong, dMod, dReverse };
-enum RevT { rRoom, rHall, rPlate, rSpring, rMod };
-enum Sync { sOff, s1, s2d, s2, s2t, s4d, s4, s4t, s8d, s8, s8t, s16d, s16 };
-} // namespace
-
 std::vector<juce::ValueTree> buildFactoryPatches()
 {
+    using namespace factory;
     std::vector<juce::ValueTree> v;
     // ---- bank 1: clean ----------------------------------------------------------------
     v.push_back (PB ("CRYSTAL CHORUS").amp (bAmp1, aCrystal, 45, 55, 50, 60, 55, 50)
@@ -211,6 +153,8 @@ std::vector<juce::ValueTree> buildFactoryPatches()
                  .on (bFx1).type (bFx1, fxFlanger).p (bFx1, 0, 0.15f).p (bFx1, 3, 40)
                  .delay (bDly1, dReverse, 600, sOff, 40, 30)
                  .reverb (rHall, 8.0f, 30, 45));
+    // ---- bank 6+: the full sound list ---------------------------------------------------
+    addSoundList (v);
     return v;
 }
 
