@@ -101,7 +101,7 @@ void RigKnob::mouseDrag (const juce::MouseEvent& e)
 {
     if (! param) return;
     const float sens = e.mods.isShiftDown() ? 1200.0f : 220.0f;
-    const float delta = (float) (-e.getDistanceFromDragStartY() + e.getDistanceFromDragStartX() * 0.3f) / sens;
+    const float delta = ((float) -e.getDistanceFromDragStartY() + (float) e.getDistanceFromDragStartX() * 0.3f) / sens;
     if (steps > 1)
     {
         // choice knobs: one step per ~14 px
@@ -130,7 +130,7 @@ void RigKnob::mouseDoubleClick (const juce::MouseEvent&)
 void RigKnob::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w)
 {
     if (! param) return;
-    const float dir = (w.deltaY != 0 ? w.deltaY : -w.deltaX) * (w.isReversed ? -1.0f : 1.0f);
+    const float dir = (std::abs (w.deltaY) > 1.0e-6f ? w.deltaY : -w.deltaX) * (w.isReversed ? -1.0f : 1.0f);
     param->beginChangeGesture();
     if (steps > 1) setNorm (param->getValue() + (dir > 0 ? 1.0f : -1.0f) / (float) (steps - 1));
     else           setNorm (param->getValue() + dir * 0.06f);
@@ -193,7 +193,7 @@ void EncoderDial::mouseDrag (const juce::MouseEvent& e)
 
 void EncoderDial::mouseWheelMove (const juce::MouseEvent&, const juce::MouseWheelDetails& w)
 {
-    wheelAccum += (w.deltaY != 0 ? w.deltaY : -w.deltaX) * (w.isReversed ? -1.0f : 1.0f);
+    wheelAccum += (std::abs (w.deltaY) > 1.0e-6f ? w.deltaY : -w.deltaX) * (w.isReversed ? -1.0f : 1.0f);
     angle += w.deltaY * 0.6f;
     while (std::abs (wheelAccum) >= 0.12f)
     {
@@ -246,14 +246,14 @@ void FootSwitch::paint (juce::Graphics& g)
     g.drawRoundedRectangle (strip.reduced (0.5f), 3.5f, 1.0f);
     if (caption)
     {
-        const auto text = caption();
-        const auto area = strip.reduced (4, 1);
+        const auto captionText = caption();
+        const auto captionArea = strip.reduced (4, 1);
         g.setFont (RigLookAndFeel::mono (11.5f, true));
         g.setColour (col::lcdText.withAlpha (0.14f));
         for (auto d : { juce::Point<float> (1, 0), { -1, 0 }, { 0, 1 }, { 0, -1 } })
-            g.drawFittedText (text, area.translated (d.x, d.y).toNearestInt(), juce::Justification::centred, 1, 0.6f);
+            g.drawFittedText (captionText, captionArea.translated (d.x, d.y).toNearestInt(), juce::Justification::centred, 1, 0.6f);
         g.setColour (col::lcdText);
-        g.drawFittedText (text, area.toNearestInt(), juce::Justification::centred, 1, 0.6f);
+        g.drawFittedText (captionText, captionArea.toNearestInt(), juce::Justification::centred, 1, 0.6f);
     }
     // LED
     const int mode = ledMode ? ledMode() : 0;
