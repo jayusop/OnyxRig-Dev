@@ -54,6 +54,9 @@ private:
     std::unique_ptr<juce::FileChooser> chooser;
     int blink = 0;
     int boundBlock = -1, boundType = -1, boundPage = -1;
+    float lastPedalValue = -1.0f;
+    bool lastPedalToe = false;
+    juce::String lastPedalLabel;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OnyxRigEditor)
 };
