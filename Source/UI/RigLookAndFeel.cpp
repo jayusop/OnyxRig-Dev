@@ -63,41 +63,157 @@ void RigLookAndFeel::drawAlertBox (juce::Graphics& g, juce::AlertWindow& w, cons
 }
 
 //==============================================================================
+namespace
+{
+const juce::Image& grainTile()
+{
+    static const juce::Image img = []
+    {
+        juce::Image im (juce::Image::ARGB, 192, 192, true);
+        juce::Random rng (1234);
+        juce::Image::BitmapData px (im, juce::Image::BitmapData::writeOnly);
+        for (int y = 0; y < im.getHeight(); ++y)
+            for (int x = 0; x < im.getWidth(); ++x)
+            {
+                // fine grain + a few brighter flecks, like textured powder coat
+                // soft gaussian-ish grain with the odd metallic fleck
+                const float n = (rng.nextFloat() + rng.nextFloat() + rng.nextFloat()) / 3.0f - 0.5f;
+                const bool fleck = rng.nextFloat() > 0.994f;
+                const juce::uint8 v = (juce::uint8) (fleck || n > 0.0f ? 255 : 0);
+                const juce::uint8 a = (juce::uint8) (fleck ? 70 : juce::jmin (255, (int) (std::abs (n) * 2.0f * 70.0f)));
+                px.setPixelColour (x, y, juce::Colour (v, v, v, a));
+            }
+        return im;
+    }();
+    return img;
+}
+} // namespace
+
+void drawGrain (juce::Graphics& g, juce::Rectangle<float> area, float alpha, float corner)
+{
+    juce::Graphics::ScopedSaveState ss (g);
+    g.setTiledImageFill (grainTile(), 0, 0, alpha);
+    if (corner > 0.0f) g.fillRoundedRectangle (area, corner);
+    else g.fillRect (area);
+}
+
+void drawSoftShadow (juce::Graphics& g, const juce::Path& shape, float radius, juce::Point<float> offset, float alpha)
+{
+    juce::DropShadow (juce::Colours::black.withAlpha (alpha), juce::jmax (1, juce::roundToInt (radius)),
+                      offset.roundToInt()).drawForPath (g, shape);
+}
+
+void drawRecess (juce::Graphics& g, juce::Rectangle<float> r, float corner, float depth)
+{
+    // lit lower lip (the panel edge facing the light) and the opening itself
+    g.setColour (juce::Colours::white.withAlpha (0.07f));
+    g.fillRoundedRectangle (r.translated (0, 1.0f).expanded (0.5f), corner + 0.5f);
+    g.setColour (juce::Colour (0xff060607));
+    g.fillRoundedRectangle (r, corner);
+    // shadow cast by the upper wall
+    juce::Graphics::ScopedSaveState ss (g);
+    juce::Path hole;
+    hole.addRoundedRectangle (r, corner);
+    g.reduceClipRegion (hole);
+    juce::ColourGradient wall (juce::Colours::black.withAlpha (0.85f), 0, r.getY(), juce::Colours::transparentBlack, 0, r.getY() + depth * 2.5f, false);
+    g.setGradientFill (wall);
+    g.fillRect (r.withHeight (depth * 2.5f));
+}
+
+void drawSectionFrame (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& title, float corner)
+{
+    const auto f = RigLookAndFeel::font (10.5f, true);
+    const float tw = title.isEmpty() ? 0.0f : juce::GlyphArrangement::getStringWidth (f, title) + 14.0f;
+    const float cx = r.getCentreX();
+    juce::Path p;
+    p.startNewSubPath (cx - tw * 0.5f, r.getY());
+    p.lineTo (r.getX() + corner, r.getY());
+    p.quadraticTo (r.getX(), r.getY(), r.getX(), r.getY() + corner);
+    p.lineTo (r.getX(), r.getBottom() - corner);
+    p.quadraticTo (r.getX(), r.getBottom(), r.getX() + corner, r.getBottom());
+    p.lineTo (r.getRight() - corner, r.getBottom());
+    p.quadraticTo (r.getRight(), r.getBottom(), r.getRight(), r.getBottom() - corner);
+    p.lineTo (r.getRight(), r.getY() + corner);
+    p.quadraticTo (r.getRight(), r.getY(), r.getRight() - corner, r.getY());
+    p.lineTo (cx + tw * 0.5f, r.getY());
+    g.setColour (col::printDim.withAlpha (0.55f));
+    g.strokePath (p, juce::PathStrokeType (1.0f));
+    if (title.isNotEmpty())
+        drawPrintedLabel (g, title, { cx - tw * 0.5f, r.getY() - 7.0f, tw, 14.0f }, 10.5f, juce::Justification::centred, col::printDim);
+}
+
 void drawScrew (juce::Graphics& g, juce::Point<float> c, float r)
 {
-    juce::ColourGradient grad (juce::Colour (0xff5a5e66), c.x - r, c.y - r, juce::Colour (0xff1a1b1e), c.x + r, c.y + r, false);
-    g.setGradientFill (grad);
+    // countersink in the panel
+    g.setColour (juce::Colours::black.withAlpha (0.55f));
+    g.fillEllipse (c.x - r * 1.25f, c.y - r * 1.15f, r * 2.5f, r * 2.5f);
+    g.setColour (juce::Colours::white.withAlpha (0.06f));
+    g.drawEllipse (c.x - r * 1.25f, c.y - r * 1.25f, r * 2.5f, r * 2.5f, 0.8f);
+    // button head, black oxide steel
+    juce::ColourGradient head (juce::Colour (0xff6b7078), c.x - r * 0.6f, c.y - r * 0.8f, juce::Colour (0xff141518), c.x + r * 0.7f, c.y + r, true);
+    head.addColour (0.45, juce::Colour (0xff34373c));
+    g.setGradientFill (head);
     g.fillEllipse (c.x - r, c.y - r, 2 * r, 2 * r);
-    g.setColour (juce::Colour (0xff0a0a0b));
-    g.drawEllipse (c.x - r, c.y - r, 2 * r, 2 * r, 0.8f);
-    juce::Path slot;
-    slot.addRectangle (-r * 0.7f, -r * 0.12f, r * 1.4f, r * 0.24f);
-    g.setColour (juce::Colour (0xff101113));
-    g.fillPath (slot, juce::AffineTransform::rotation (0.6f).translated (c));
-    slot.applyTransform (juce::AffineTransform::rotation (juce::MathConstants<float>::halfPi));
-    g.fillPath (slot, juce::AffineTransform::rotation (0.6f).translated (c));
+    g.setColour (juce::Colour (0xff08090a));
+    g.drawEllipse (c.x - r, c.y - r, 2 * r, 2 * r, 0.7f);
+    // hex socket
+    juce::Path hex;
+    for (int i = 0; i < 6; ++i)
+    {
+        const float a = 0.3f + (float) i * juce::MathConstants<float>::pi / 3.0f;
+        const juce::Point<float> p (c.x + r * 0.46f * std::cos (a), c.y + r * 0.46f * std::sin (a));
+        if (i == 0) hex.startNewSubPath (p); else hex.lineTo (p);
+    }
+    hex.closeSubPath();
+    g.setColour (juce::Colour (0xff050506));
+    g.fillPath (hex);
+    g.setColour (juce::Colours::white.withAlpha (0.12f));
+    g.strokePath (hex, juce::PathStrokeType (0.6f), juce::AffineTransform::translation (0, 0.6f));
+    // specular glint
+    g.setColour (juce::Colours::white.withAlpha (0.35f));
+    g.fillEllipse (c.x - r * 0.62f, c.y - r * 0.72f, r * 0.5f, r * 0.26f);
 }
 
 void drawLed (juce::Graphics& g, juce::Point<float> c, float r, juce::Colour colour, bool lit)
 {
     if (lit)
     {
-        juce::ColourGradient glow (colour.withAlpha (0.55f), c.x, c.y, colour.withAlpha (0.0f), c.x + r * 3.2f, c.y, true);
+        // light spilling onto the panel
+        juce::ColourGradient glow (colour.withAlpha (0.45f), c.x, c.y, colour.withAlpha (0.0f), c.x + r * 4.0f, c.y, true);
         g.setGradientFill (glow);
-        g.fillEllipse (c.x - r * 3.2f, c.y - r * 3.2f, r * 6.4f, r * 6.4f);
+        g.fillEllipse (c.x - r * 4.0f, c.y - r * 4.0f, r * 8.0f, r * 8.0f);
     }
-    g.setColour (juce::Colour (0xff050505));
-    g.fillEllipse (c.x - r - 1.2f, c.y - r - 1.2f, 2 * r + 2.4f, 2 * r + 2.4f);
-    juce::ColourGradient body (lit ? colour.brighter (0.6f) : colour.withMultipliedBrightness (0.22f), c.x - r * 0.3f, c.y - r * 0.4f,
-                               lit ? colour : colour.withMultipliedBrightness (0.12f), c.x + r, c.y + r, true);
-    g.setGradientFill (body);
+    // black bezel ring
+    juce::ColourGradient bezel (juce::Colour (0xff2a2c30), c.x, c.y - r * 1.5f, juce::Colour (0xff030303), c.x, c.y + r * 1.5f, false);
+    g.setGradientFill (bezel);
+    g.fillEllipse (c.x - r * 1.45f, c.y - r * 1.45f, r * 2.9f, r * 2.9f);
+    g.setColour (juce::Colour (0xff020202));
+    g.fillEllipse (c.x - r * 1.08f, c.y - r * 1.08f, r * 2.16f, r * 2.16f);
+    // diffused lens
+    if (lit)
+    {
+        juce::ColourGradient body (juce::Colours::white.interpolatedWith (colour, 0.35f), c.x, c.y,
+                                   colour.withMultipliedBrightness (0.85f), c.x + r, c.y + r * 0.3f, true);
+        g.setGradientFill (body);
+    }
+    else
+    {
+        juce::ColourGradient body (colour.withMultipliedBrightness (0.32f).withMultipliedSaturation (0.7f), c.x - r * 0.2f, c.y - r * 0.3f,
+                                   colour.withMultipliedBrightness (0.08f), c.x + r, c.y + r, true);
+        g.setGradientFill (body);
+    }
     g.fillEllipse (c.x - r, c.y - r, 2 * r, 2 * r);
-    g.setColour (juce::Colours::white.withAlpha (lit ? 0.7f : 0.15f));
-    g.fillEllipse (c.x - r * 0.45f, c.y - r * 0.6f, r * 0.6f, r * 0.45f);
+    // dome reflection
+    g.setColour (juce::Colours::white.withAlpha (lit ? 0.75f : 0.22f));
+    g.fillEllipse (c.x - r * 0.55f, c.y - r * 0.72f, r * 0.62f, r * 0.38f);
 }
 
 void drawPrintedLabel (juce::Graphics& g, const juce::String& text, juce::Rectangle<float> area, float h, juce::Justification j, juce::Colour c)
 {
+    // silk-screen ink sits slightly proud of the paint: a faint dark edge under the glyphs
+    g.setColour (juce::Colours::black.withAlpha (0.45f));
+    g.setFont (RigLookAndFeel::font (h, true));
+    g.drawFittedText (text, area.translated (0, 0.8f).toNearestInt(), j, 1, 0.8f);
     g.setColour (c);
     g.setFont (RigLookAndFeel::font (h, true));
     g.drawFittedText (text, area.toNearestInt(), j, 1, 0.8f);

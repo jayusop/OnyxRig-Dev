@@ -22,85 +22,192 @@ const char* kFootLabels[9] = { "BANK \xe2\x96\xbc", "BANK \xe2\x96\xb2", "1", "2
 void OnyxRigEditor::Chassis::paint (juce::Graphics& g)
 {
     const float W = (float) getWidth(), H = (float) getHeight();
-    // body
-    juce::ColourGradient body (col::chassisHi, 0, 0, col::chassis, 0, H, false);
-    g.setGradientFill (body);
-    g.fillRoundedRectangle (0, 0, W, H, 14.0f);
+    const auto all = Rectangle<float> (0, 0, W, H);
 
-    // upper deck (controls) with a fine brushed finish
-    auto upper = Rectangle<float> (12, 12, W - 24, 452);
-    juce::ColourGradient up (Colour (0xff1d1f23), 0, upper.getY(), Colour (0xff121316), 0, upper.getBottom(), false);
+    // ---- aluminium extrusion frame ---------------------------------------------------------
+    juce::ColourGradient frame (Colour (0xff3a3d43), 0, 0, Colour (0xff17181b), 0, H, false);
+    frame.addColour (0.08, Colour (0xff2b2e33));
+    frame.addColour (0.6, Colour (0xff1e2024));
+    g.setGradientFill (frame);
+    g.fillRoundedRectangle (all, 16.0f);
+    // brushed grain along the extrusion
+    {
+        juce::Graphics::ScopedSaveState ss (g);
+        juce::Path outer;
+        outer.addRoundedRectangle (all, 16.0f);
+        g.reduceClipRegion (outer);
+        juce::Random rng (11);
+        for (float y = 0; y < H; y += 1.0f)
+        {
+            g.setColour (juce::Colours::white.withAlpha (0.012f * rng.nextFloat()));
+            g.fillRect (0.0f, y, W, 1.0f);
+        }
+    }
+    g.setColour (juce::Colours::white.withAlpha (0.22f));
+    g.drawRoundedRectangle (all.reduced (0.75f).withHeight (40), 16.0f, 1.0f);      // top edge catches the light
+    g.setColour (juce::Colours::black);
+    g.drawRoundedRectangle (all.reduced (0.5f), 16.0f, 1.0f);
+
+    // ---- upper deck: black powder-coated steel, sloped towards the player ------------------
+    const auto upper = Rectangle<float> (12, 12, W - 24, 452);
+    {
+        juce::Path p; p.addRoundedRectangle (upper, 10.0f);
+        drawSoftShadow (g, p, 8, { 0, 3 }, 0.8f);
+    }
+    juce::ColourGradient up (Colour (0xff222429), 0, upper.getY(), Colour (0xff131417), 0, upper.getBottom(), false);
+    up.addColour (0.35, Colour (0xff1b1d21));
     g.setGradientFill (up);
     g.fillRoundedRectangle (upper, 10.0f);
-    juce::Random rng (7);
-    for (float y = upper.getY() + 2; y < upper.getBottom() - 2; y += 2.0f)
-    {
-        g.setColour (juce::Colours::white.withAlpha (0.008f + 0.012f * rng.nextFloat()));
-        g.fillRect (upper.getX() + 6, y, upper.getWidth() - 12, 1.0f);
-    }
-    g.setColour (juce::Colours::white.withAlpha (0.08f));
+    drawGrain (g, upper, 0.45f, 10.0f);
+    // soft studio-light reflection across the sloped panel
+    juce::ColourGradient sheen (juce::Colours::white.withAlpha (0.045f), W * 0.3f, upper.getY(), juce::Colours::white.withAlpha (0.0f), W * 0.55f, upper.getY() + 260, false);
+    g.setGradientFill (sheen);
+    g.fillRoundedRectangle (upper, 10.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.14f));
+    g.drawLine (upper.getX() + 10, upper.getY() + 0.5f, upper.getRight() - 10, upper.getY() + 0.5f, 1.0f);
+    g.setColour (juce::Colours::black.withAlpha (0.8f));
     g.drawRoundedRectangle (upper.reduced (0.5f), 10.0f, 1.0f);
 
-    // lower deck (footswitches): darker, slightly recessed
-    auto lower = Rectangle<float> (12, 474, W - 24, H - 486);
-    g.setColour (juce::Colours::black.withAlpha (0.55f));
-    g.fillRoundedRectangle (lower.translated (0, -3), 10.0f);
-    juce::ColourGradient low (Colour (0xff0d0e10), 0, lower.getY(), Colour (0xff17181b), 0, lower.getBottom(), false);
+    // ---- bend between the decks -------------------------------------------------------------
+    auto fold = Rectangle<float> (12, upper.getBottom() - 2, W - 24, 14);
+    juce::ColourGradient bend (Colour (0xff2c2f35), 0, fold.getY(), Colour (0xff070708), 0, fold.getBottom(), false);
+    bend.addColour (0.25, Colour (0xff4a4e56));
+    bend.addColour (0.45, Colour (0xff1b1d21));
+    g.setGradientFill (bend);
+    g.fillRect (fold);
+
+    // ---- lower deck: crinkle-finish footswitch plate ----------------------------------------
+    const auto lower = Rectangle<float> (12, fold.getBottom(), W - 24, H - fold.getBottom() - 12);
+    juce::ColourGradient low (Colour (0xff0c0d0f), 0, lower.getY(), Colour (0xff17181b), 0, lower.getBottom(), false);
     g.setGradientFill (low);
     g.fillRoundedRectangle (lower, 10.0f);
-    // diamond-plate texture
-    for (float y = lower.getY() + 14; y < lower.getBottom() - 8; y += 16.0f)
-        for (float x = lower.getX() + 14 + (std::fmod (y, 32.0f) < 16.0f ? 8.0f : 0.0f); x < lower.getRight() - 10; x += 16.0f)
+    drawGrain (g, lower, 0.6f, 10.0f);
+    juce::ColourGradient cast (juce::Colours::black.withAlpha (0.7f), 0, lower.getY(), juce::Colours::transparentBlack, 0, lower.getY() + 22, false);
+    g.setGradientFill (cast);
+    g.fillRect (lower.withHeight (22));
+    g.setColour (juce::Colours::white.withAlpha (0.05f));
+    g.drawRoundedRectangle (lower.reduced (0.5f), 10.0f, 1.0f);
+
+    // ---- display window: moulded bezel around the LCD ---------------------------------------
+    const auto disp = Rectangle<float> ((float) kDispX, (float) kDispY, (float) LcdDisplay::kWidth, (float) LcdDisplay::kHeight);
+    const auto bez = disp.expanded (12);
+    {
+        juce::Path p; p.addRoundedRectangle (bez, 12.0f);
+        drawSoftShadow (g, p, 10, { 0, 4 }, 0.9f);
+    }
+    juce::ColourGradient bezel (Colour (0xff35383e), 0, bez.getY(), Colour (0xff0d0e10), 0, bez.getBottom(), false);
+    bezel.addColour (0.12, Colour (0xff24272b));
+    g.setGradientFill (bezel);
+    g.fillRoundedRectangle (bez, 12.0f);
+    drawGrain (g, bez, 0.25f, 12.0f);
+    g.setColour (juce::Colours::white.withAlpha (0.18f));
+    g.drawRoundedRectangle (bez.reduced (0.5f), 12.0f, 1.0f);
+    // chamfer going down into the window
+    juce::ColourGradient chamfer (Colour (0xff050506), 0, disp.getY() - 5, Colour (0xff3a3e45), 0, disp.getBottom() + 5, false);
+    g.setGradientFill (chamfer);
+    g.fillRoundedRectangle (disp.expanded (5), 9.0f);
+    g.setColour (Colour (0xff000000));
+    g.fillRoundedRectangle (disp.expanded (1.5f), 8.0f);
+
+    // ---- logo badge (brushed aluminium nameplate) -------------------------------------------
+    auto badge = Rectangle<float> (28, 20, 132, 46);
+    {
+        juce::Path p; p.addRoundedRectangle (badge, 5.0f);
+        drawSoftShadow (g, p, 4, { 0, 2 }, 0.9f);
+    }
+    juce::ColourGradient alu (Colour (0xffd9dde2), 0, badge.getY(), Colour (0xff8a9099), 0, badge.getBottom(), false);
+    alu.addColour (0.5, Colour (0xffb4bac2));
+    g.setGradientFill (alu);
+    g.fillRoundedRectangle (badge, 5.0f);
+    {
+        juce::Graphics::ScopedSaveState ss (g);
+        juce::Path p; p.addRoundedRectangle (badge, 5.0f);
+        g.reduceClipRegion (p);
+        juce::Random rng (5);
+        for (float y = badge.getY(); y < badge.getBottom(); y += 0.7f)
         {
-            g.setColour (juce::Colours::white.withAlpha (0.025f));
-            g.fillEllipse (x, y, 5.0f, 2.0f);
+            g.setColour ((rng.nextBool() ? juce::Colours::white : juce::Colours::black).withAlpha (0.05f + 0.05f * rng.nextFloat()));
+            g.fillRect (badge.getX(), y, badge.getWidth(), 0.5f);
         }
-
-    // logo
-    g.setColour (juce::Colours::white);
-    g.setFont (RigLookAndFeel::font (40.0f, true));
-    g.drawText ("ONYX", Rectangle<float> (36, 18, 150, 44), juce::Justification::centredLeft);
+    }
+    g.setColour (juce::Colours::white.withAlpha (0.8f));
+    g.drawLine (badge.getX() + 4, badge.getY() + 0.6f, badge.getRight() - 4, badge.getY() + 0.6f, 1.0f);
+    g.setColour (Colour (0xff3a3d42));
+    g.drawRoundedRectangle (badge.reduced (0.5f), 5.0f, 1.0f);
+    // engraved lettering: highlight below, dark fill
+    g.setFont (RigLookAndFeel::font (34.0f, true));
+    g.setColour (juce::Colours::white.withAlpha (0.7f));
+    g.drawText ("ONYX", badge.translated (0, 1.2f), juce::Justification::centred);
+    g.setColour (Colour (0xff15171a));
+    g.drawText ("ONYX", badge, juce::Justification::centred);
     g.setColour (col::accent);
-    g.fillRect (36.0f, 64.0f, 118.0f, 3.0f);
-    g.setColour (col::print);
-    g.setFont (RigLookAndFeel::font (17.0f, true));
-    g.drawText ("RIG-1000", Rectangle<float> (164, 26, 120, 22), juce::Justification::centredLeft);
-    g.setColour (col::printDim);
-    g.setFont (RigLookAndFeel::font (10.5f, true));
-    g.drawText ("GUITAR EFFECTS PROCESSOR", Rectangle<float> (164, 46, 140, 16), juce::Justification::centredLeft);
+    g.fillRoundedRectangle (badge.getX() + 10, badge.getBottom() + 6, badge.getWidth() - 20, 2.5f, 1.0f);
 
-    // left column labels
+    g.setColour (juce::Colours::black.withAlpha (0.5f));
+    g.setFont (RigLookAndFeel::font (19.0f, true));
+    g.drawText ("RIG-1000", Rectangle<float> (176, 23.8f, 120, 24), juce::Justification::centredLeft);
+    g.setColour (Colour (0xffe9ebee));
+    g.drawText ("RIG-1000", Rectangle<float> (176, 23, 120, 24), juce::Justification::centredLeft);
+    drawPrintedLabel (g, "GUITAR EFFECTS PROCESSOR", { 176, 46, 140, 14 }, 9.5f, juce::Justification::centredLeft, col::printDim);
+
+    // rear-panel jack legend printed along the top edge (the jacks sit on the back)
+    {
+        const char* jacks[] = { "PHONES", "OUTPUT R", "OUTPUT L/MONO", "SEND", "RETURN", "EXP 2", "CTL 4,5", "USB", "DC IN 9V", "INPUT" };
+        float x = 344.0f;
+        for (auto* j : jacks)
+        {
+            const float w = juce::GlyphArrangement::getStringWidth (RigLookAndFeel::font (9.0f, true), j) + 18.0f;
+            juce::Path tri;
+            tri.addTriangle (x + w * 0.5f - 3.5f, 32.0f, x + w * 0.5f + 3.5f, 32.0f, x + w * 0.5f, 27.0f);
+            g.setColour (col::printDim.withAlpha (0.8f));
+            g.fillPath (tri);
+            drawPrintedLabel (g, j, { x, 34, w, 12 }, 9.5f, juce::Justification::centred, col::print.withAlpha (0.7f));
+            x += w + 6.0f;
+        }
+    }
+
+    // ---- silk-screened sections ----------------------------------------------------------------
+    drawSectionFrame (g, { 18, 92, 270, 142 }, "LEVEL");
+    drawSectionFrame (g, { 30, 238, 246, 136 }, "FUNCTION");
+    drawSectionFrame (g, { 1064, 60, 264, 180 }, "CURSOR / VALUE");
+
     drawPrintedLabel (g, "INPUT", { 52, 196, 86, 16 }, 12.0f);
     drawPrintedLabel (g, "OUTPUT LEVEL", { 152, 210, 110, 16 }, 12.0f);
     drawPrintedLabel (g, "IN", { 18, 214, 24, 14 }, 10.0f);
     drawPrintedLabel (g, "OUT", { 256, 214, 32, 14 }, 10.0f);
+    // meter windows
+    for (auto m : { Rectangle<float> (26, 110, 8, 100), Rectangle<float> (268, 104, 8, 106) })
+        drawRecess (g, m.expanded (3), 2.5f, 2.0f);
 
-    // labels under the six knobs
+    // knob row numbers
     for (int i = 0; i < 6; ++i)
     {
         const float cx = (float) kDispX + LcdDisplay::columnCentre (i);
         drawPrintedLabel (g, juce::String (i + 1), { cx - 20, (float) kKnobY + kKnobSize + 2, 40, 14 }, 11.0f, juce::Justification::centred, col::printDim);
     }
-    // right column
     drawPrintedLabel (g, "SELECT", { 1150, 222, 90, 14 }, 11.0f);
 
     // footswitch group brackets
     auto bracket = [&] (float x0, float x1, const juce::String& t)
     {
         const float y = (float) kFootY - 10;
+        const float tw = juce::GlyphArrangement::getStringWidth (RigLookAndFeel::font (11.0f, true), t) + 16.0f;
+        const float cx = (x0 + x1) * 0.5f;
         g.setColour (col::printDim);
-        g.drawLine (x0, y, x1, y, 1.2f);
+        g.drawLine (x0, y, cx - tw * 0.5f, y, 1.2f);
+        g.drawLine (cx + tw * 0.5f, y, x1, y, 1.2f);
         g.drawLine (x0, y, x0, y + 6, 1.2f);
         g.drawLine (x1, y, x1, y + 6, 1.2f);
-        g.setColour (Colour (0xff131417));
-        g.fillRect ((x0 + x1) * 0.5f - 44, y - 8, 88.0f, 16.0f);
-        drawPrintedLabel (g, t, { (x0 + x1) * 0.5f - 44, y - 8, 88, 16 }, 11.0f);
+        drawPrintedLabel (g, t, { cx - tw * 0.5f, y - 8, tw, 16 }, 11.0f);
     };
     bracket ((float) kFootX0 + 6, (float) kFootX0 + kFootStep + kFootW - 6, "BANK");
     bracket ((float) kFootX0 + 2 * kFootStep + 6, (float) kFootX0 + 5 * kFootStep + kFootW - 6, "NUMBER");
     bracket ((float) kFootX0 + 6 * kFootStep + 6, (float) kFootX0 + 8 * kFootStep + kFootW - 6, "CONTROL");
 
-    for (auto p : { juce::Point<float> (26, 26), juce::Point<float> (W - 26, 26), juce::Point<float> (26, H - 24), juce::Point<float> (W - 26, H - 24) })
+    // fixings
+    for (auto p : { juce::Point<float> (24, 24), juce::Point<float> (W - 24, 24), juce::Point<float> (24, 452), juce::Point<float> (W - 24, 452),
+                    juce::Point<float> (24, H - 24), juce::Point<float> (W - 24, H - 24),
+                    juce::Point<float> (W * 0.5f, H - 24), juce::Point<float> (24, (lower.getY() + H) * 0.5f) })
         drawScrew (g, p, 6.0f);
 }
 
@@ -371,7 +478,15 @@ void OnyxRigEditor::timerCallback()
     inMeter.repaint(); outMeter.repaint();
     for (auto* f : foot) { f->blinkPhase = blink; f->repaint(); }
     for (auto* b : buttons) if (b->ledState) b->repaint();
-    pedal.repaint();
+    // the pedal is comparatively expensive to draw: only when its state changed
+    const float pv = proc.expressionValue();
+    const bool toe = proc.blockOn (bPfx);
+    const auto label = pedal.targetLabel ? pedal.targetLabel() : juce::String();
+    if (std::abs (pv - lastPedalValue) > 1.0e-4f || toe != lastPedalToe || label != lastPedalLabel)
+    {
+        lastPedalValue = pv; lastPedalToe = toe; lastPedalLabel = label;
+        pedal.repaint();
+    }
 }
 
 void OnyxRigEditor::pressButton (const juce::String& label)

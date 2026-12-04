@@ -40,6 +40,14 @@ public:
 
 /** shared drawing helpers */
 void drawScrew (juce::Graphics& g, juce::Point<float> c, float r);
+/** fine powder-coat grain (tiled noise), alpha = strength */
+void drawGrain (juce::Graphics& g, juce::Rectangle<float> area, float alpha, float corner = 0.0f);
+/** soft shadow under a shape (blurred, offset downwards) */
+void drawSoftShadow (juce::Graphics& g, const juce::Path& shape, float radius, juce::Point<float> offset, float alpha);
+/** a cut-out in the panel: dark opening, shadowed upper wall, lit lower lip */
+void drawRecess (juce::Graphics& g, juce::Rectangle<float> r, float corner, float depth = 3.0f);
+/** silk-screened section frame with the title knocked out of the top line */
+void drawSectionFrame (juce::Graphics& g, juce::Rectangle<float> r, const juce::String& title, float corner = 6.0f);
 void drawLed (juce::Graphics& g, juce::Point<float> c, float r, juce::Colour colour, bool lit);
 void drawPrintedLabel (juce::Graphics& g, const juce::String& text, juce::Rectangle<float> area, float height,
                        juce::Justification j = juce::Justification::centred, juce::Colour c = col::print);
